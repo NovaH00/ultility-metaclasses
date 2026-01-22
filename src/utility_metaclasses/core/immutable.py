@@ -51,8 +51,6 @@ class ImmutableInstance(type):
         >>> conf.port = 6000
         TypeError: Instances of `Config` are immutable so members cannot
         be modified after instantation
-
-       
     """
     @override
     def __new__(
@@ -67,7 +65,6 @@ class ImmutableInstance(type):
             - If the class has `__setattr__`, it raises `TypeError`
             - If the class's instances try to use modify members, it raises `TypeError` 
         """
-
         if "__setattr__" in namespaces:
             raise TypeError(
                 f"Instances of `{name}` are immutable so {name}.__setattr__() method cannot be overriden."
@@ -101,7 +98,7 @@ class ImmutableInstance(type):
                       disallowed, and `TypeError` is raised, indicating a mutation
                       attempt after initialization.
             """
-            self.__allow_setattr = True  # pyright: ignore[reportAttributeAccessIssue] 
+            self._allow_setattr_ = True  # pyright: ignore[reportAttributeAccessIssue] 
 
             if original_init is not None:
                 original_init(self, *args, **kwargs)
@@ -109,11 +106,9 @@ class ImmutableInstance(type):
                 # Respect MRO if no __init__ is defined
                 super(type(self), self).__init__(*args, **kwargs)
             
-            self.__allow_setattr = False # pyright: ignore[reportAttributeAccessIssue]
+            self._allow_setattr_ = False # pyright: ignore[reportAttributeAccessIssue]
 
-        # In python, when you use `__` for attributes, it will mangling name with the module
-        # is this case, the __allow_setattr does not exist in the namespaces but rather this:
-        ALLOW_SETATTR_KEY_NAME = f"_{metacls.__name__}__allow_setattr"
+        ALLOW_SETATTR_KEY_NAME = "_allow_setattr_"
         
         original_setattr = namespaces.get("__setattr__")
         def use_original_setattr(self: object, key: str, value: Any):

@@ -1,35 +1,28 @@
-from .static import StrictlyStatic
+from .static import StrictlyStaticClass 
 from .immutable import ( 
     ImmutableClass,
     ImmutableInstance
 )
 
-def Combine(*bases: type) -> type:
-    """A function to combine classes. Make it easy to use metaclasses
+class Combine(type):
+    """A container to combine classes. Make it easy to use metaclasses
 
     Example:
         ```python
-        class MetaA(type):
-            pass
-
-        class MetaB(type):
-            pass
-
-        class Foo(metaclass=Combine(MetaA, MetaB)):
+        class Foo(metaclass=Combine[ImmutableClass, ImmutableInstance]):
             pass
         ```
     """
-    class _Combined(*bases): # pyright: ignore[reportUntypedBaseClass]
-        pass
+    @classmethod
+    def __class_getitem__(cls, bases: type | tuple[type, ...]):
+        if not isinstance(bases, tuple):
+            bases = (bases,)
 
-    _Combined.__name__ = (
-        "Combine[" + ", ".join(base.__name__ for base in bases) + "]"
-    )
-
-    return _Combined
+        name = "Combine[" + ", ".join(b.__name__ for b in bases) + "]"
+        return type(name, bases, {})
 
 __all__ = [
-    "StrictlyStatic",
+    "StrictlyStaticClass",
     "ImmutableClass",
     "ImmutableInstance",
     "Combine"

@@ -1,6 +1,6 @@
 [project]
 name = "utility-metaclasses"
-version = "0.1.0"
+version = "0.1.1"
 description = "Collection of utility metaclasses"
 readme = "README.md"
 authors = [
